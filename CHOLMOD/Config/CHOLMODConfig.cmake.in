@@ -226,6 +226,19 @@ else ( )
     list ( PREPEND _config_types ${CMAKE_BUILD_TYPE} )
 endif ( )
 
+# Fall back to the configurations the targets were actually built with (e.g., a
+# custom CMAKE_BUILD_TYPE such as "MacPorts"), as CMake itself does.
+get_target_property ( _imported_configs ${_target_shared} IMPORTED_CONFIGURATIONS )
+if ( _imported_configs )
+    list ( APPEND _config_types ${_imported_configs} )
+endif ( )
+if ( TARGET ${_target_static} )
+    get_target_property ( _imported_configs ${_target_static} IMPORTED_CONFIGURATIONS )
+    if ( _imported_configs )
+        list ( APPEND _config_types ${_imported_configs} )
+    endif ( )
+endif ( )
+
 list ( REMOVE_DUPLICATES _config_types )
 
 foreach ( _config ${_config_types} )
