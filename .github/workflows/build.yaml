@@ -32,33 +32,33 @@ jobs:
       fail-fast: false
 
       matrix:
-        os: [ubuntu-24.04]
+        os: [ubuntu-26.04]
         compiler: [gcc]
         cuda: [with]
         openmp: [with]
         link: [both]
         include:
-          - os: ubuntu-24.04
+          - os: ubuntu-26.04
             compiler: gcc
             cuda: with
             openmp: with
             link: both
-          - os: ubuntu-24.04
+          - os: ubuntu-26.04
             compiler: gcc
             cuda: without
             openmp: with
             link: both
-          - os: ubuntu-24.04
+          - os: ubuntu-26.04
             compiler: gcc
             cuda: without
             openmp: without
             link: both
-          - os: ubuntu-24.04
+          - os: ubuntu-26.04
             compiler: clang
             cuda: with
             openmp: with
             link: both
-          - os: ubuntu-24.04
+          - os: ubuntu-26.04
             compiler: gcc
             cuda: with
             openmp: with
@@ -66,7 +66,7 @@ jobs:
             # "Fake" a cross-compilation to exercise that build system path
             extra-cmake-flags:
               -DCMAKE_SYSTEM_NAME="Linux"
-          - os: ubuntu-24.04-arm
+          - os: ubuntu-26.04-arm
             compiler: gcc
             cuda: without
             openmp: with
@@ -159,7 +159,8 @@ jobs:
                   ${{ matrix.cuda == 'with'
                     && '-DSUITESPARSE_USE_CUDA=ON \
                         -DSUITESPARSE_USE_STRICT=ON \
-                        -DCUDAToolkit_INCLUDE_DIRS="/usr/include" \
+                        -DCUDAToolkit_TARGET_DIR="/usr" \
+                        -DCMAKE_EXE_LINKER_FLAGS="-L/usr/lib/gcc/x86_64-linux-gnu/15" \
                         -DCMAKE_CUDA_COMPILER_LAUNCHER="ccache"'
                     || '-DSUITESPARSE_USE_CUDA=OFF' }} \
                   -DSUITESPARSE_USE_OPENMP=${{ matrix.openmp == 'without' && 'OFF' || 'ON' }} \
@@ -219,7 +220,7 @@ jobs:
             ${{ matrix.cuda == 'with'
               && '-DSUITESPARSE_USE_CUDA=ON \
                   -DSUITESPARSE_USE_STRICT=ON \
-                  -DCUDAToolkit_INCLUDE_DIRS="/usr/include" \
+                  -DCUDAToolkit_TARGET_DIR="/usr" \
                   -DCMAKE_CUDA_COMPILER_LAUNCHER="ccache"'
               || '' }} \
             ${{ matrix.link == 'static'
@@ -252,6 +253,9 @@ jobs:
             cd build
             cmake \
               -DCMAKE_PREFIX_PATH="${GITHUB_WORKSPACE}/lib/cmake" \
+              ${{ matrix.cuda == 'with'
+                && '-DCUDAToolkit_TARGET_DIR="/usr"'
+                || '' }} \
               ..
             cmake --build . --config Release
             echo "::endgroup::"

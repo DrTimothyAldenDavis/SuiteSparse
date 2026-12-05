@@ -16,7 +16,7 @@ concurrency: codeql-${{ github.ref }}
 jobs:
 
   ubuntu:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
 
     permissions:
       actions: read
@@ -96,7 +96,8 @@ jobs:
                   -DNSTATIC=ON \
                   -DCOMPACT=ON \
                   -DSUITESPARSE_USE_CUDA=ON \
-                  -DCUDAToolkit_INCLUDE_DIRS="/usr/include" \
+                  -DCUDAToolkit_TARGET_DIR="/usr" \
+                  -DCMAKE_EXE_LINKER_FLAGS="-L/usr/lib/gcc/x86_64-linux-gnu/15" \
                   -DSUITESPARSE_USE_FORTRAN=ON \
                   ..
             echo "::endgroup::"
