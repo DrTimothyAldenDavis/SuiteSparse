@@ -202,6 +202,11 @@
     #if defined (GxB_HAVE_COMPLEX_MSVC)
 
         // Microsoft Windows complex types for C
+        #if defined ( __cplusplus ) && ! defined (_CRT_USE_C_COMPLEX_H)
+            // Make sure that C complex type identifiers are available also with
+            // C++17 or newer.
+            #define _CRT_USE_C_COMPLEX_H
+        #endif
         #include <complex.h>
         typedef _Fcomplex GxB_FC32_t ;
         typedef _Dcomplex GxB_FC64_t ;
