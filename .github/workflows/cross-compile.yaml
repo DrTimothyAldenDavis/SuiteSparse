@@ -202,6 +202,25 @@ jobs:
           which ccache
           # echo "/usr/lib/ccache" >> $GITHUB_PATH
 
+      - name: create native toolchain file
+        run: |
+          cd ${GITHUB_WORKSPACE}/build
+          if [ "${{ matrix.arch }}" == "armhf" ]; then
+            _host_proc="aarch64"
+          else
+            _host_proc="x86_64"
+          fi
+          cat - >native-toolchain.cmake <<EOF
+            set ( CMAKE_SYSTEM_NAME "Linux" )
+            set ( CMAKE_SYSTEM_PROCESSOR "${_host_proc}" )
+            set ( CMAKE_C_COMPILER "gcc" )
+            set ( CMAKE_C_FLAGS "" CACHE STRING "" FORCE )
+            set ( CMAKE_EXE_LINKER_FLAGS "" CACHE STRING "" FORCE )
+            set ( CMAKE_MODULE_LINKER_FLAGS "" CACHE STRING "" FORCE )
+            set ( CMAKE_SHARED_LINKER_FLAGS "" CACHE STRING "" FORCE )
+            set ( CMAKE_CROSSCOMPILING OFF )
+          EOF
+
       - name: build
         run: |
           echo "${CC} --version"
@@ -213,6 +232,8 @@ jobs:
             cd ${GITHUB_WORKSPACE}/${lib}/build
             PKG_CONFIG_PATH=/usr/lib/${{ matrix.target-triple }}/pkgconfig/ \
             cmake -DCMAKE_BUILD_TYPE="Release" \
+                  -DCMAKE_SYSTEM_NAME="Linux" \
+                  -DGRAPHBLAS_CROSS_TOOLCHAIN_FLAGS_NATIVE="-DCMAKE_TOOLCHAIN_FILE=${GITHUB_WORKSPACE}/build/native-toolchain.cmake" \
                   -DCMAKE_INSTALL_PREFIX="${GITHUB_WORKSPACE}" \
                   -DCMAKE_C_COMPILER_LAUNCHER="ccache" \
                   -DCMAKE_CXX_COMPILER_LAUNCHER="ccache" \
@@ -230,6 +251,14 @@ jobs:
             cmake --build . --config Release
             echo "::endgroup::"
           done
+
+      - name: enable QEMU emulation
+        if: matrix.arch == 'armhf'
+        run: |
+          # Manually add the omitted qemu-arm binfmt rule for 32-bit ARM ELF binaries
+          echo ':qemu-arm:M::\x7f\x45\x4c\x46\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x28\x00:\xff\xff\xff\xff\xff\xff\xff\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff:/usr/bin/qemu-arm:OPF' | sudo tee /etc/binfmt.d/qemu-arm.conf
+          sudo systemctl restart systemd-binfmt
+          cat /proc/sys/fs/binfmt_misc/qemu-arm
 
       - name: check
         timeout-minutes: 60
