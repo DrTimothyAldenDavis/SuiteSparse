@@ -127,6 +127,13 @@ else ( )
     list ( PREPEND _config_types ${CMAKE_BUILD_TYPE} )
 endif ( )
 
+# Also try configurations recorded on the imported target, including custom
+# build types such as MacPorts.  This matches CMake's own fallback behavior.
+get_target_property ( _imported_configs ${_target_shared} IMPORTED_CONFIGURATIONS )
+if ( _imported_configs )
+    list ( APPEND _config_types ${_imported_configs} )
+endif ( )
+
 list ( REMOVE_DUPLICATES _config_types )
 
 foreach ( _config ${_config_types} )
