@@ -112,15 +112,21 @@ find_package ( UMFPACK 6.3.8 REQUIRED )
 # configure files
 #-------------------------------------------------------------------------------
 
+if ( SUITESPARSE_GENERATE_HEADERS_IN_SOURCE )
+    set ( EXAMPLE_GENERATED_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/Include )
+else ( )
+    set ( EXAMPLE_GENERATED_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated )
+endif ( )
+
 configure_file ( "Config/my.h.in"
-    "${PROJECT_SOURCE_DIR}/Include/my.h"
+    "${EXAMPLE_GENERATED_INCLUDE_DIR}/my.h"
     NEWLINE_STYLE LF )
 
 #-------------------------------------------------------------------------------
 # include directories
 #-------------------------------------------------------------------------------
 
-include_directories ( Source Include )
+include_directories ( ${EXAMPLE_GENERATED_INCLUDE_DIR} Source Include )
 
 #-------------------------------------------------------------------------------
 # my dynamic C library properties
@@ -134,7 +140,7 @@ if ( BUILD_SHARED_LIBS )
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         SOVERSION ${MY_VERSION_MAJOR}
-        PUBLIC_HEADER "Include/my.h"
+        PUBLIC_HEADER "${EXAMPLE_GENERATED_INCLUDE_DIR}/my.h"
         WINDOWS_EXPORT_ALL_SYMBOLS ON )
 endif ( )
 
@@ -169,7 +175,7 @@ if ( BUILD_SHARED_LIBS )
         CXX_STANDARD 11
         CXX_STANDARD_REQUIRED ON
         SOVERSION ${MY_VERSION_MAJOR}
-        PUBLIC_HEADER "Include/my.h"
+        PUBLIC_HEADER "${EXAMPLE_GENERATED_INCLUDE_DIR}/my.h"
         WINDOWS_EXPORT_ALL_SYMBOLS ON )
 endif ( )
 

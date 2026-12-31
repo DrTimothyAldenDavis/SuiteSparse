@@ -100,8 +100,14 @@ find_package ( MPFR 4.0.2 REQUIRED )    # from SPEX/cmake_modules
 # configure files
 #-------------------------------------------------------------------------------
 
+if ( SUITESPARSE_GENERATE_HEADERS_IN_SOURCE )
+    set ( SPEX_GENERATED_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/Include )
+else ( )
+    set ( SPEX_GENERATED_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated )
+endif ( )
+
 configure_file ( "Config/SPEX.h.in"
-    "${PROJECT_SOURCE_DIR}/Include/SPEX.h"
+    "${SPEX_GENERATED_INCLUDE_DIR}/SPEX.h"
     NEWLINE_STYLE LF )
 configure_file ( "Config/SPEX_version.tex.in"
     "${PROJECT_SOURCE_DIR}/Doc/SPEX_version.tex"
@@ -114,7 +120,7 @@ configure_file ( "Config/setup.py.in"
 # include directories
 #-------------------------------------------------------------------------------
 
-include_directories ( Include
+include_directories ( ${SPEX_GENERATED_INCLUDE_DIR} Include
     SPEX_Backslash/Source SPEX_Cholesky/Source SPEX_LU/Source
     SPEX_Utilities/Source SPEX_QR/Source
     ${SUITESPARSE_CONFIG_INCLUDE_DIR}
@@ -136,7 +142,7 @@ if ( BUILD_SHARED_LIBS )
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME spex
         SOVERSION ${SPEX_VERSION_MAJOR}
-        PUBLIC_HEADER "Include/SPEX.h"
+        PUBLIC_HEADER "${SPEX_GENERATED_INCLUDE_DIR}/SPEX.h"
         WINDOWS_EXPORT_ALL_SYMBOLS ON )
 
     if ( ${CMAKE_VERSION} VERSION_GREATER_EQUAL "3.25" )
@@ -144,7 +150,8 @@ if ( BUILD_SHARED_LIBS )
     endif ( )
 
     target_include_directories ( SPEX 
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${SPEX_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 
@@ -159,7 +166,7 @@ if ( BUILD_STATIC_LIBS )
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME spex
-        PUBLIC_HEADER "Include/SPEX.h" )
+        PUBLIC_HEADER "${SPEX_GENERATED_INCLUDE_DIR}/SPEX.h" )
 
     if ( MSVC OR ("${CMAKE_C_SIMULATE_ID}" STREQUAL "MSVC") )
         set_target_properties ( SPEX_static PROPERTIES
@@ -171,7 +178,8 @@ if ( BUILD_STATIC_LIBS )
     endif ( )
 
     target_include_directories ( SPEX_static 
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${SPEX_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 

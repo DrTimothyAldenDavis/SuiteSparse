@@ -88,8 +88,14 @@ endif ( )
 # configure files
 #-------------------------------------------------------------------------------
 
+if ( SUITESPARSE_GENERATE_HEADERS_IN_SOURCE )
+    set ( SPQR_GENERATED_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/Include )
+else ( )
+    set ( SPQR_GENERATED_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated )
+endif ( )
+
 configure_file ( "Config/SuiteSparseQR_definitions.h.in"
-    "${PROJECT_SOURCE_DIR}/Include/SuiteSparseQR_definitions.h"
+    "${SPQR_GENERATED_INCLUDE_DIR}/SuiteSparseQR_definitions.h"
     NEWLINE_STYLE LF )
 configure_file ( "Config/spqr_version.tex.in"
     "${PROJECT_SOURCE_DIR}/Doc/spqr_version.tex"
@@ -119,8 +125,9 @@ if ( BUILD_SHARED_LIBS )
     endif ( )
 
     target_include_directories ( SPQR 
-        PRIVATE Source Include
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        PRIVATE ${SPQR_GENERATED_INCLUDE_DIR} Source Include
+        INTERFACE $<BUILD_INTERFACE:${SPQR_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 
@@ -148,8 +155,9 @@ if ( BUILD_STATIC_LIBS )
     endif ( )
 
     target_include_directories ( SPQR_static 
-        PRIVATE Source Include
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        PRIVATE ${SPQR_GENERATED_INCLUDE_DIR} Source Include
+        INTERFACE $<BUILD_INTERFACE:${SPQR_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 
@@ -279,7 +287,7 @@ if ( BUILD_STATIC_LIBS )
 endif ( )
 
 install ( FILES "Include/SuiteSparseQR_C.h"
-    "Include/SuiteSparseQR_definitions.h"
+    "${SPQR_GENERATED_INCLUDE_DIR}/SuiteSparseQR_definitions.h"
     "Include/SuiteSparseQR.hpp" DESTINATION ${SUITESPARSE_INCLUDEDIR} )
 
 # generate config file to be used in common build tree

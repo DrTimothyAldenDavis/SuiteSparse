@@ -60,7 +60,13 @@ endif ( )
 # configure files
 #-------------------------------------------------------------------------------
 
-configure_file ( "Config/amd.h.in" "${PROJECT_SOURCE_DIR}/Include/amd.h"
+if ( SUITESPARSE_GENERATE_HEADERS_IN_SOURCE )
+    set ( AMD_GENERATED_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/Include )
+else ( )
+    set ( AMD_GENERATED_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated )
+endif ( )
+
+configure_file ( "Config/amd.h.in" "${AMD_GENERATED_INCLUDE_DIR}/amd.h"
     NEWLINE_STYLE LF )
 configure_file ( "Config/amd_version.tex.in" "${PROJECT_SOURCE_DIR}/Doc/amd_version.tex"
     NEWLINE_STYLE LF )
@@ -69,7 +75,7 @@ configure_file ( "Config/amd_version.tex.in" "${PROJECT_SOURCE_DIR}/Doc/amd_vers
 # include directories
 #-------------------------------------------------------------------------------
 
-include_directories ( Source Include )
+include_directories ( ${AMD_GENERATED_INCLUDE_DIR} Source Include )
 
 #-------------------------------------------------------------------------------
 # dynamic amd library properties
@@ -89,7 +95,7 @@ if ( BUILD_SHARED_LIBS )
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME amd
         SOVERSION ${AMD_VERSION_MAJOR}
-        PUBLIC_HEADER "Include/amd.h"
+        PUBLIC_HEADER "${AMD_GENERATED_INCLUDE_DIR}/amd.h"
         WINDOWS_EXPORT_ALL_SYMBOLS ON
         LINKER_LANGUAGE C )
 
@@ -98,7 +104,8 @@ if ( BUILD_SHARED_LIBS )
     endif ( )
 
     target_include_directories ( AMD
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${AMD_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 
@@ -112,7 +119,7 @@ if ( BUILD_STATIC_LIBS )
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME amd
-        PUBLIC_HEADER "Include/amd.h"
+        PUBLIC_HEADER "${AMD_GENERATED_INCLUDE_DIR}/amd.h"
         LINKER_LANGUAGE C )
 
     if ( MSVC OR ("${CMAKE_C_SIMULATE_ID}" STREQUAL "MSVC") )
@@ -125,7 +132,8 @@ if ( BUILD_STATIC_LIBS )
     endif ( )
 
     target_include_directories ( AMD_static
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${AMD_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 
 endif ( )

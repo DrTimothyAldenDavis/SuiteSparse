@@ -55,14 +55,20 @@ endif ( )
 # configure files
 #-------------------------------------------------------------------------------
 
-configure_file ( "Config/btf.h.in" "${PROJECT_SOURCE_DIR}/Include/btf.h"
+if ( SUITESPARSE_GENERATE_HEADERS_IN_SOURCE )
+    set ( BTF_GENERATED_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/Include )
+else ( )
+    set ( BTF_GENERATED_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated )
+endif ( )
+
+configure_file ( "Config/btf.h.in" "${BTF_GENERATED_INCLUDE_DIR}/btf.h"
     NEWLINE_STYLE LF )
 
 #-------------------------------------------------------------------------------
 # include directories
 #-------------------------------------------------------------------------------
 
-include_directories ( Source Include )
+include_directories ( ${BTF_GENERATED_INCLUDE_DIR} Source Include )
 
 #-------------------------------------------------------------------------------
 # dynamic btf library properties
@@ -79,7 +85,7 @@ if ( BUILD_SHARED_LIBS )
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME btf
         SOVERSION ${BTF_VERSION_MAJOR}
-        PUBLIC_HEADER "Include/btf.h"
+        PUBLIC_HEADER "${BTF_GENERATED_INCLUDE_DIR}/btf.h"
         WINDOWS_EXPORT_ALL_SYMBOLS ON)
 
     if ( ${CMAKE_VERSION} VERSION_GREATER_EQUAL "3.25" )
@@ -87,7 +93,8 @@ if ( BUILD_SHARED_LIBS )
     endif ( )
 
     target_include_directories ( BTF
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${BTF_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 
@@ -102,7 +109,7 @@ if ( BUILD_STATIC_LIBS )
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME btf
-        PUBLIC_HEADER "Include/btf.h" )
+        PUBLIC_HEADER "${BTF_GENERATED_INCLUDE_DIR}/btf.h" )
 
     if ( MSVC OR ("${CMAKE_C_SIMULATE_ID}" STREQUAL "MSVC") )
         set_target_properties ( BTF_static PROPERTIES
@@ -114,7 +121,8 @@ if ( BUILD_STATIC_LIBS )
     endif ( )
 
     target_include_directories ( BTF_static
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${BTF_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 

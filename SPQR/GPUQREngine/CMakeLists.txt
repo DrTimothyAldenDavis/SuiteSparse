@@ -60,8 +60,14 @@ endif ( )
 # configure files
 #-------------------------------------------------------------------------------
 
+if ( SUITESPARSE_GENERATE_HEADERS_IN_SOURCE )
+    set ( GPUQRENGINE_GENERATED_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/Include )
+else ( )
+    set ( GPUQRENGINE_GENERATED_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated )
+endif ( )
+
 configure_file ( "Config/GPUQREngine.hpp.in"
-    "${PROJECT_SOURCE_DIR}/Include/GPUQREngine.hpp"
+    "${GPUQRENGINE_GENERATED_INCLUDE_DIR}/GPUQREngine.hpp"
     NEWLINE_STYLE LF )
 
 #-------------------------------------------------------------------------------
@@ -73,7 +79,7 @@ file ( GLOB GPUQRENGINE_SOURCES "Source/*.cpp"
     "Source/Scheduler/Scheduler.cpp"
     "Source/TaskDescriptor/*.cpp" )
 
-set ( GPUQRENGINE_INCLUDES Include Include/Kernel
+set ( GPUQRENGINE_INCLUDES ${GPUQRENGINE_GENERATED_INCLUDE_DIR} Include Include/Kernel
     Include/Kernel/Apply Include/Kernel/Assemble Include/Kernel/Factorize )
 
 #-------------------------------------------------------------------------------
@@ -89,7 +95,7 @@ if ( BUILD_SHARED_LIBS )
         CXX_STANDARD_REQUIRED ON
         OUTPUT_NAME gpuqrengine
         SOVERSION ${SPQR_VERSION_MAJOR}
-        PUBLIC_HEADER "Include/GPUQREngine.hpp"
+        PUBLIC_HEADER "${GPUQRENGINE_GENERATED_INCLUDE_DIR}/GPUQREngine.hpp"
         WINDOWS_EXPORT_ALL_SYMBOLS ON )
 
     target_include_directories ( GPUQREngine PRIVATE
@@ -108,7 +114,8 @@ if ( BUILD_SHARED_LIBS )
     target_compile_definitions ( GPUQREngine PRIVATE "SPQR_HAS_CUDA" )
 
     target_include_directories ( GPUQREngine
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${GPUQRENGINE_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 
@@ -123,7 +130,7 @@ if ( BUILD_STATIC_LIBS )
         CXX_STANDARD 17
         CXX_STANDARD_REQUIRED ON
         OUTPUT_NAME gpuqrengine
-        PUBLIC_HEADER "Include/GPUQREngine.hpp" )
+        PUBLIC_HEADER "${GPUQRENGINE_GENERATED_INCLUDE_DIR}/GPUQREngine.hpp" )
 
     if ( MSVC OR ("${CMAKE_CXX_SIMULATE_ID}" STREQUAL "MSVC") )
         set_target_properties ( GPUQREngine_static PROPERTIES
@@ -160,7 +167,8 @@ if ( BUILD_STATIC_LIBS )
     endif ( )
 
     target_include_directories ( GPUQREngine_static
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${GPUQRENGINE_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 

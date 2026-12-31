@@ -63,8 +63,14 @@ endif ( )
 # Configure ldl.h with version number
 #-------------------------------------------------------------------------------
 
+if ( SUITESPARSE_GENERATE_HEADERS_IN_SOURCE )
+    set ( LDL_GENERATED_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/Include )
+else ( )
+    set ( LDL_GENERATED_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated )
+endif ( )
+
 configure_file ( "Config/ldl.h.in"
-    "${PROJECT_SOURCE_DIR}/Include/ldl.h"
+    "${LDL_GENERATED_INCLUDE_DIR}/ldl.h"
     NEWLINE_STYLE LF )
 configure_file ( "Config/ldl_version.tex.in"
     "${PROJECT_SOURCE_DIR}/Doc/ldl_version.tex"
@@ -74,7 +80,7 @@ configure_file ( "Config/ldl_version.tex.in"
 # include directories
 #-------------------------------------------------------------------------------
 
-include_directories ( Source Include )
+include_directories ( ${LDL_GENERATED_INCLUDE_DIR} Source Include )
 
 #-------------------------------------------------------------------------------
 # dynamic ldl library properties
@@ -91,7 +97,7 @@ if ( BUILD_SHARED_LIBS )
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME ldl
         SOVERSION ${LDL_VERSION_MAJOR}
-        PUBLIC_HEADER "Include/ldl.h"
+        PUBLIC_HEADER "${LDL_GENERATED_INCLUDE_DIR}/ldl.h"
         WINDOWS_EXPORT_ALL_SYMBOLS ON )
 
     if ( ${CMAKE_VERSION} VERSION_GREATER_EQUAL "3.25" )
@@ -99,7 +105,8 @@ if ( BUILD_SHARED_LIBS )
     endif ( )
 
     target_include_directories ( LDL 
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${LDL_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 
@@ -114,7 +121,7 @@ if ( BUILD_STATIC_LIBS )
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME ldl
-        PUBLIC_HEADER "Include/ldl.h" )
+        PUBLIC_HEADER "${LDL_GENERATED_INCLUDE_DIR}/ldl.h" )
 
     if ( MSVC OR ("${CMAKE_C_SIMULATE_ID}" STREQUAL "MSVC") )
         set_target_properties ( LDL_static PROPERTIES
@@ -126,7 +133,8 @@ if ( BUILD_STATIC_LIBS )
     endif ( )
 
     target_include_directories ( LDL_static 
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${LDL_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 

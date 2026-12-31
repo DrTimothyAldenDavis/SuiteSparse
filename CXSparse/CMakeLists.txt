@@ -81,15 +81,21 @@ endif ( )
 # Configure cs.h with version number
 #-------------------------------------------------------------------------------
 
+if ( SUITESPARSE_GENERATE_HEADERS_IN_SOURCE )
+    set ( CXSPARSE_GENERATED_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/Include )
+else ( )
+    set ( CXSPARSE_GENERATED_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated )
+endif ( )
+
 configure_file ( "Config/cs.h.in"
-    "${PROJECT_SOURCE_DIR}/Include/cs.h"
+    "${CXSPARSE_GENERATED_INCLUDE_DIR}/cs.h"
     NEWLINE_STYLE LF )
 
 #-------------------------------------------------------------------------------
 # include directories
 #-------------------------------------------------------------------------------
 
-include_directories ( Source Include )
+include_directories ( ${CXSPARSE_GENERATED_INCLUDE_DIR} Source Include )
 
 #-------------------------------------------------------------------------------
 # dynamic cxsparse library properties
@@ -119,7 +125,7 @@ if ( BUILD_SHARED_LIBS )
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME cxsparse
         SOVERSION ${CXSPARSE_VERSION_MAJOR}
-        PUBLIC_HEADER "Include/cs.h"
+        PUBLIC_HEADER "${CXSPARSE_GENERATED_INCLUDE_DIR}/cs.h"
         WINDOWS_EXPORT_ALL_SYMBOLS ON )
 
     if ( ${CMAKE_VERSION} VERSION_GREATER_EQUAL "3.25" )
@@ -127,7 +133,8 @@ if ( BUILD_SHARED_LIBS )
     endif ( )
 
     target_include_directories ( CXSparse
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${CXSPARSE_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 
@@ -142,7 +149,7 @@ if ( BUILD_STATIC_LIBS )
         OUTPUT_NAME cxsparse
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
-        PUBLIC_HEADER "Include/cs.h" )
+        PUBLIC_HEADER "${CXSPARSE_GENERATED_INCLUDE_DIR}/cs.h" )
 
     if ( MSVC OR ("${CMAKE_C_SIMULATE_ID}" STREQUAL "MSVC") )
         set_target_properties ( CXSparse_static PROPERTIES
@@ -154,7 +161,8 @@ if ( BUILD_STATIC_LIBS )
     endif ( )
 
     target_include_directories ( CXSparse_static
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${CXSPARSE_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 
