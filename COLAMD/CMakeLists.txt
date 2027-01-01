@@ -54,15 +54,21 @@ endif ( )
 # configure files
 #-------------------------------------------------------------------------------
 
+if ( SUITESPARSE_GENERATE_HEADERS_IN_SOURCE )
+    set ( COLAMD_GENERATED_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/Include )
+else ( )
+    set ( COLAMD_GENERATED_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated )
+endif ( )
+
 configure_file ( "Config/colamd.h.in"
-    "${PROJECT_SOURCE_DIR}/Include/colamd.h"
+    "${COLAMD_GENERATED_INCLUDE_DIR}/colamd.h"
     NEWLINE_STYLE LF )
 
 #-------------------------------------------------------------------------------
 # include directories
 #-------------------------------------------------------------------------------
 
-include_directories ( Source Include )
+include_directories ( ${COLAMD_GENERATED_INCLUDE_DIR} Source Include )
 
 #-------------------------------------------------------------------------------
 # dynamic colamd library properties
@@ -79,7 +85,7 @@ if ( BUILD_SHARED_LIBS )
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME colamd
         SOVERSION ${COLAMD_VERSION_MAJOR}
-        PUBLIC_HEADER "Include/colamd.h"
+        PUBLIC_HEADER "${COLAMD_GENERATED_INCLUDE_DIR}/colamd.h"
         WINDOWS_EXPORT_ALL_SYMBOLS ON )
 
     if ( ${CMAKE_VERSION} VERSION_GREATER_EQUAL "3.25" )
@@ -87,7 +93,8 @@ if ( BUILD_SHARED_LIBS )
     endif ( )
 
     target_include_directories ( COLAMD
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${COLAMD_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 
@@ -102,7 +109,7 @@ if ( BUILD_STATIC_LIBS )
         OUTPUT_NAME colamd
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
-        PUBLIC_HEADER "Include/colamd.h" )
+        PUBLIC_HEADER "${COLAMD_GENERATED_INCLUDE_DIR}/colamd.h" )
 
     if ( MSVC OR ("${CMAKE_C_SIMULATE_ID}" STREQUAL "MSVC") )
         set_target_properties ( COLAMD_static PROPERTIES
@@ -114,7 +121,8 @@ if ( BUILD_STATIC_LIBS )
     endif ( )
 
     target_include_directories ( COLAMD_static
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${COLAMD_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 

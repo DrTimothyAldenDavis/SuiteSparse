@@ -38,15 +38,21 @@ set ( CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH}
 # configure files
 #-------------------------------------------------------------------------------
 
+if ( SUITESPARSE_GENERATE_HEADERS_IN_SOURCE )
+    set ( GPURUNTIME_GENERATED_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/Include )
+else ( )
+    set ( GPURUNTIME_GENERATED_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated )
+endif ( )
+
 configure_file ( "Config/SuiteSparse_GPURuntime.hpp.in"
-    "${PROJECT_SOURCE_DIR}/Include/SuiteSparse_GPURuntime.hpp"
+    "${GPURUNTIME_GENERATED_INCLUDE_DIR}/SuiteSparse_GPURuntime.hpp"
     NEWLINE_STYLE LF )
 
 #-------------------------------------------------------------------------------
 
 file ( GLOB SUITESPARSE_GPURUNTIME_SOURCES "Source/*.cpp" )
 
-set ( SUITESPARSE_GPURUNTIME_INCLUDES Include )
+set ( SUITESPARSE_GPURUNTIME_INCLUDES ${GPURUNTIME_GENERATED_INCLUDE_DIR} Include )
 
 include_directories ( ${SUITESPARSE_GPURUNTIME_INCLUDES} ${CUDAToolkit_INCLUDE_DIRS} )
 
@@ -63,7 +69,7 @@ if ( BUILD_SHARED_LIBS )
         CXX_STANDARD_REQUIRED ON
         OUTPUT_NAME suitesparse_gpuruntime
         SOVERSION ${SPQR_VERSION_MAJOR}
-        PUBLIC_HEADER "Include/SuiteSparse_GPURuntime.hpp"
+        PUBLIC_HEADER "${GPURUNTIME_GENERATED_INCLUDE_DIR}/SuiteSparse_GPURuntime.hpp"
         WINDOWS_EXPORT_ALL_SYMBOLS ON )
 
     target_include_directories ( GPURuntime PRIVATE
@@ -81,7 +87,8 @@ if ( BUILD_SHARED_LIBS )
     target_compile_definitions ( GPURuntime PRIVATE "SPQR_HAS_CUDA" )
 
     target_include_directories ( GPURuntime 
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${GPURUNTIME_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 
@@ -96,7 +103,7 @@ if ( BUILD_STATIC_LIBS )
         CXX_STANDARD 17
         CXX_STANDARD_REQUIRED ON
         OUTPUT_NAME suitesparse_gpuruntime
-        PUBLIC_HEADER "Include/SuiteSparse_GPURuntime.hpp" )
+        PUBLIC_HEADER "${GPURUNTIME_GENERATED_INCLUDE_DIR}/SuiteSparse_GPURuntime.hpp" )
 
     if ( MSVC OR ("${CMAKE_CXX_SIMULATE_ID}" STREQUAL "MSVC") )
         set_target_properties ( GPURuntime_static PROPERTIES
@@ -130,7 +137,8 @@ if ( BUILD_STATIC_LIBS )
     endif ( )
 
     target_include_directories ( GPURuntime_static 
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${GPURUNTIME_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 

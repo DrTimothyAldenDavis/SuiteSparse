@@ -103,8 +103,14 @@ endif ( )
 # configure files
 #-------------------------------------------------------------------------------
 
+if ( SUITESPARSE_GENERATE_HEADERS_IN_SOURCE )
+    set ( UMFPACK_GENERATED_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/Include )
+else ( )
+    set ( UMFPACK_GENERATED_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated )
+endif ( )
+
 configure_file ( "Config/umfpack.h.in"
-    "${PROJECT_SOURCE_DIR}/Include/umfpack.h"
+    "${UMFPACK_GENERATED_INCLUDE_DIR}/umfpack.h"
     NEWLINE_STYLE LF )
 configure_file ( "Config/umfpack_version.tex.in"
     "${PROJECT_SOURCE_DIR}/Doc/umfpack_version.tex"
@@ -114,7 +120,7 @@ configure_file ( "Config/umfpack_version.tex.in"
 # include directories
 #-------------------------------------------------------------------------------
 
-include_directories ( Source Include )
+include_directories ( ${UMFPACK_GENERATED_INCLUDE_DIR} Source Include )
 
 #-------------------------------------------------------------------------------
 # dynamic umfpack library properties
@@ -131,7 +137,7 @@ if ( BUILD_SHARED_LIBS )
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME umfpack
         SOVERSION ${UMFPACK_VERSION_MAJOR}
-        PUBLIC_HEADER "Include/umfpack.h"
+        PUBLIC_HEADER "${UMFPACK_GENERATED_INCLUDE_DIR}/umfpack.h"
         WINDOWS_EXPORT_ALL_SYMBOLS ON )
 
     if ( ${CMAKE_VERSION} VERSION_GREATER_EQUAL "3.25" )
@@ -139,7 +145,8 @@ if ( BUILD_SHARED_LIBS )
     endif ( )
 
     target_include_directories ( UMFPACK 
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${UMFPACK_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 
@@ -154,7 +161,7 @@ if ( BUILD_STATIC_LIBS )
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME umfpack
-        PUBLIC_HEADER "Include/umfpack.h" )
+        PUBLIC_HEADER "${UMFPACK_GENERATED_INCLUDE_DIR}/umfpack.h" )
 
     if ( MSVC OR ("${CMAKE_C_SIMULATE_ID}" STREQUAL "MSVC") )
         set_target_properties ( UMFPACK_static PROPERTIES
@@ -166,7 +173,8 @@ if ( BUILD_STATIC_LIBS )
     endif ( )
 
     target_include_directories ( UMFPACK_static 
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${UMFPACK_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 

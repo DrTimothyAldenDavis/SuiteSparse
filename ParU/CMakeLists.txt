@@ -127,14 +127,20 @@ include ( SuiteSparseBLAS )     # requires cmake 3.22
 # configure files
 #-------------------------------------------------------------------------------
 
+if ( SUITESPARSE_GENERATE_HEADERS_IN_SOURCE )
+    set ( PARU_GENERATED_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/Include )
+else ( )
+    set ( PARU_GENERATED_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated )
+endif ( )
+
 configure_file ( "Config/ParU.h.in"
-    "${PROJECT_SOURCE_DIR}/Include/ParU.h"
+    "${PARU_GENERATED_INCLUDE_DIR}/ParU.h"
     NEWLINE_STYLE LF )
 configure_file ( "Config/paru_version.tex.in"
     "${PROJECT_SOURCE_DIR}/Doc/paru_version.tex"
     NEWLINE_STYLE LF )
 
-include_directories ( Source Include )
+include_directories ( ${PARU_GENERATED_INCLUDE_DIR} Source Include )
 
 #-------------------------------------------------------------------------------
 # dynamic paru library properties
@@ -151,7 +157,7 @@ if ( BUILD_SHARED_LIBS )
         CXX_STANDARD_REQUIRED ON
         OUTPUT_NAME paru
         SOVERSION ${PARU_VERSION_MAJOR}
-        PUBLIC_HEADER "Include/ParU.h"
+        PUBLIC_HEADER "${PARU_GENERATED_INCLUDE_DIR}/ParU.h"
         WINDOWS_EXPORT_ALL_SYMBOLS ON )
 
     if ( ${CMAKE_VERSION} VERSION_GREATER_EQUAL "3.25" )
@@ -159,7 +165,8 @@ if ( BUILD_SHARED_LIBS )
     endif ( )
 
     target_include_directories ( ParU
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${PARU_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 
@@ -174,7 +181,7 @@ if ( BUILD_STATIC_LIBS )
         CXX_STANDARD 11
         CXX_STANDARD_REQUIRED ON
         OUTPUT_NAME paru
-        PUBLIC_HEADER "Include/ParU.h"
+        PUBLIC_HEADER "${PARU_GENERATED_INCLUDE_DIR}/ParU.h"
         WINDOWS_EXPORT_ALL_SYMBOLS ON )
 
     if ( MSVC OR ("${CMAKE_CXX_SIMULATE_ID}" STREQUAL "MSVC") )
@@ -187,7 +194,8 @@ if ( BUILD_STATIC_LIBS )
     endif ( )
 
     target_include_directories ( ParU_static
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${PARU_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 

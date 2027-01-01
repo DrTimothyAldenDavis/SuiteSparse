@@ -70,8 +70,14 @@ endif ( )
 # Configure cs.h with version number
 #-------------------------------------------------------------------------------
 
+if ( SUITESPARSE_GENERATE_HEADERS_IN_SOURCE )
+    set ( CSPARSE_GENERATED_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/Include )
+else ( )
+    set ( CSPARSE_GENERATED_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated )
+endif ( )
+
 configure_file ( "Config/cs.h.in"
-    "${PROJECT_SOURCE_DIR}/Include/cs.h"
+    "${CSPARSE_GENERATED_INCLUDE_DIR}/cs.h"
     NEWLINE_STYLE LF )
 
 #-------------------------------------------------------------------------------
@@ -79,7 +85,7 @@ configure_file ( "Config/cs.h.in"
 #-------------------------------------------------------------------------------
 
 set ( CMAKE_INCLUDE_CURRENT_DIR ON )
-include_directories ( Source Include )
+include_directories ( ${CSPARSE_GENERATED_INCLUDE_DIR} Source Include )
 
 #-------------------------------------------------------------------------------
 # dynamic CSparse library properties
@@ -96,7 +102,7 @@ if ( BUILD_SHARED_LIBS )
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME csparse
         SOVERSION ${CSPARSE_VERSION_MAJOR}
-        PUBLIC_HEADER "Include/cs.h"
+        PUBLIC_HEADER "${CSPARSE_GENERATED_INCLUDE_DIR}/cs.h"
         WINDOWS_EXPORT_ALL_SYMBOLS ON )
 endif ( )
 
@@ -111,7 +117,7 @@ if ( BUILD_STATIC_LIBS )
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME csparse
-        PUBLIC_HEADER "Include/cs.h" )
+        PUBLIC_HEADER "${CSPARSE_GENERATED_INCLUDE_DIR}/cs.h" )
 
     if ( MSVC OR ("${CMAKE_C_SIMULATE_ID}" STREQUAL "MSVC") )
         set_target_properties ( CSparse_static PROPERTIES

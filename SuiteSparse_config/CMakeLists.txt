@@ -43,6 +43,13 @@ set ( CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH}
 
 include ( SuiteSparsePolicy )
 
+# The configured SuiteSparse_config.h lives in the build tree (below) and
+# must win over the committed copy in this directory when compiling
+# SuiteSparse_config itself.  SuiteSparsePolicy turns on the automatic
+# current-directory includes, which would put this source directory first,
+# so turn them off here; the targets below declare their includes explicitly.
+set ( CMAKE_INCLUDE_CURRENT_DIR OFF )
+
 #-------------------------------------------------------------------------------
 # find OpenMP
 #-------------------------------------------------------------------------------
@@ -158,8 +165,14 @@ message ( STATUS "    FortranCInterface_GLOBAL__MACRO : ${FortranCInterface_GLOB
 # configure files
 #-------------------------------------------------------------------------------
 
+if ( SUITESPARSE_GENERATE_HEADERS_IN_SOURCE )
+    set ( SUITESPARSE_CONFIG_GENERATED_DIR ${PROJECT_SOURCE_DIR} )
+else ( )
+    set ( SUITESPARSE_CONFIG_GENERATED_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated )
+endif ( )
+
 configure_file ( "Config/SuiteSparse_config.h.in"
-    "${PROJECT_SOURCE_DIR}/SuiteSparse_config.h"
+    "${SUITESPARSE_CONFIG_GENERATED_DIR}/SuiteSparse_config.h"
     NEWLINE_STYLE LF )
 
 configure_file ( "Config/README.md.in"
@@ -181,7 +194,7 @@ if ( BUILD_SHARED_LIBS )
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME suitesparseconfig
         SOVERSION ${SUITESPARSE_VERSION_MAJOR}
-        PUBLIC_HEADER "SuiteSparse_config.h"
+        PUBLIC_HEADER "${SUITESPARSE_CONFIG_GENERATED_DIR}/SuiteSparse_config.h"
         WINDOWS_EXPORT_ALL_SYMBOLS ON )
 
     if ( ${CMAKE_VERSION} VERSION_GREATER_EQUAL "3.25" )
@@ -189,6 +202,7 @@ if ( BUILD_SHARED_LIBS )
     endif ( )
 
     target_include_directories ( SuiteSparseConfig
+        PUBLIC $<BUILD_INTERFACE:${SUITESPARSE_CONFIG_GENERATED_DIR}>
         INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
@@ -204,7 +218,7 @@ if ( BUILD_STATIC_LIBS )
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME suitesparseconfig
-        PUBLIC_HEADER "SuiteSparse_config.h" )
+        PUBLIC_HEADER "${SUITESPARSE_CONFIG_GENERATED_DIR}/SuiteSparse_config.h" )
 
     if ( MSVC OR ("${CMAKE_C_SIMULATE_ID}" STREQUAL "MSVC") )
         set_target_properties ( SuiteSparseConfig_static PROPERTIES
@@ -216,6 +230,7 @@ if ( BUILD_STATIC_LIBS )
     endif ( )
 
     target_include_directories ( SuiteSparseConfig_static
+        PUBLIC $<BUILD_INTERFACE:${SUITESPARSE_CONFIG_GENERATED_DIR}>
         INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )

@@ -173,6 +173,7 @@ option ( SUITESPARSE_USE_STRICT "ON: treat all _USE__ settings as strict if they
 
 # build the demos
 option ( SUITESPARSE_DEMOS "ON: Build the demo programs.  OFF (default): do not build the demo programs." OFF )
+option ( SUITESPARSE_GENERATE_HEADERS_IN_SOURCE "ON (default): generate public headers in the source tree.  OFF: generate them in the build directory" ON )
 
 # BUILD_SHARED_LIBS and BUILD_STATIC_LIBS options
 option ( BUILD_SHARED_LIBS "OFF: do not build shared libraries.  ON (default): build shared libraries" ON )

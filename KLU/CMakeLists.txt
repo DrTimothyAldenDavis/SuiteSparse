@@ -109,8 +109,14 @@ endif ( )
 # configure files
 #-------------------------------------------------------------------------------
 
+if ( SUITESPARSE_GENERATE_HEADERS_IN_SOURCE )
+    set ( KLU_GENERATED_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/Include )
+else ( )
+    set ( KLU_GENERATED_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated )
+endif ( )
+
 configure_file ( "Config/klu.h.in"
-    "${PROJECT_SOURCE_DIR}/Include/klu.h"
+    "${KLU_GENERATED_INCLUDE_DIR}/klu.h"
     NEWLINE_STYLE LF )
 configure_file ( "Config/klu_version.tex.in"
     "${PROJECT_SOURCE_DIR}/Doc/klu_version.tex"
@@ -120,7 +126,7 @@ configure_file ( "Config/klu_version.tex.in"
 # include directories
 #-------------------------------------------------------------------------------
 
-include_directories ( Source Include User )
+include_directories ( ${KLU_GENERATED_INCLUDE_DIR} Source Include User )
 
 #-------------------------------------------------------------------------------
 # dynamic klu library properties
@@ -137,7 +143,7 @@ if ( BUILD_SHARED_LIBS )
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME klu
         SOVERSION ${KLU_VERSION_MAJOR}
-        PUBLIC_HEADER "Include/klu.h"
+        PUBLIC_HEADER "${KLU_GENERATED_INCLUDE_DIR}/klu.h"
         WINDOWS_EXPORT_ALL_SYMBOLS ON )
 
     if ( ${CMAKE_VERSION} VERSION_GREATER_EQUAL "3.25" )
@@ -145,7 +151,8 @@ if ( BUILD_SHARED_LIBS )
     endif ( )
 
     target_include_directories ( KLU
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${KLU_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 
@@ -160,7 +167,7 @@ if ( BUILD_STATIC_LIBS )
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         OUTPUT_NAME klu
-        PUBLIC_HEADER "Include/klu.h" )
+        PUBLIC_HEADER "${KLU_GENERATED_INCLUDE_DIR}/klu.h" )
 
     if ( MSVC OR ("${CMAKE_C_SIMULATE_ID}" STREQUAL "MSVC") )
         set_target_properties ( KLU_static PROPERTIES
@@ -172,7 +179,8 @@ if ( BUILD_STATIC_LIBS )
     endif ( )
 
     target_include_directories ( KLU_static
-        INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+        INTERFACE $<BUILD_INTERFACE:${KLU_GENERATED_INCLUDE_DIR}>
+                  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                   $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
 endif ( )
 
@@ -200,7 +208,8 @@ if ( KLU_HAS_CHOLMOD )
         endif ( )
 
         target_include_directories ( KLU_CHOLMOD
-            INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+            INTERFACE $<BUILD_INTERFACE:${KLU_GENERATED_INCLUDE_DIR}>
+                      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                       $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
     endif ( )
 
@@ -223,7 +232,8 @@ if ( KLU_HAS_CHOLMOD )
         endif ( )
 
         target_include_directories ( KLU_CHOLMOD_static
-            INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
+            INTERFACE $<BUILD_INTERFACE:${KLU_GENERATED_INCLUDE_DIR}>
+                      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>
                       $<INSTALL_INTERFACE:${SUITESPARSE_INCLUDEDIR}> )
     endif ( )
 
